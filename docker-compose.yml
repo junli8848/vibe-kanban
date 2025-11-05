@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  vibe-kanban:
+    build: .
+    ports:
+      - "43635:43635"
+    environment:
+      - HOST=0.0.0.0
+      - BACKEND_PORT=43635
+      # Google AI API configuration
+      - GOOGLE_AI_API_KEY=${GOOGLE_AI_API_KEY}
+      # Add other environment variables as needed
+    volumes:
+      # Mount any necessary config or data directories
+      - .:/workspace
+    working_dir: /workspace
+    command: ./target/release/server
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:43635/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
